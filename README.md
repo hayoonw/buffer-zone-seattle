@@ -6,6 +6,14 @@ Built for the Claude Community x Tavily Build Day (Seattle), "Ready for Anything
 
 You pick two 1 Line stations, an arrive-by date and time, and any access needs (step-free, luggage/stroller, low vision, and so on). Buffer Zone reads live public information and answers: **add N minutes**, which train to take, and why. Every added minute is tied to a cited source link. If nothing verified applies, it says "No extra buffer" and never "all clear".
 
+## Local impact
+
+Seattle leans on public transit, and the Link light rail network just got much bigger, so more people now depend on it to arrive on time.
+
+- **Commuting:** About 15% of Seattle commuters ride public transit (U.S. Census Bureau, American Community Survey 2024). Among the ten Build Day host cities, Seattle ranks 4th, behind New York, San Francisco and Chicago.
+- **Link growth:** The Crosslake Connection (2 Line) opened on March 28, 2026. Sound Transit estimates average daily Link ridership at about 155,000 in April 2026, compared with roughly 107,000 in April 2025 ([Axios Seattle](https://www.axios.com/local/seattle/2026/06/10/seattle-tops-us-light-rail-systems-ridership-april)). Link carried about 4.68 million riders in April 2026 ([Seattle Transit Blog, using FTA data](https://seattletransitblog.com/2026/06/05/link-ridership-soars-46-after-crosslake-connection-opening/)).
+- **Why uncertainty is a daily problem:** Sound Transit's own alert page lists event crowding (for example, Kraken home games) and elevator outages on station pages ([Sound Transit service alerts](https://www.soundtransit.org/ride-with-us/service-alerts)). Riders who must arrive by a set time, and riders who need step-free access, bear the most risk when one of these hits their trip.
+
 ## How it uses Claude
 
 - Reads the retrieved page text and turns it into structured alerts (elevator outages, closures, events, rain forecasts).
