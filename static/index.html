@@ -3,63 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Buffer Zone · Seattle</title>
 <style>
-:root{--bg:#F7F8FA;--card:#fff;--text:#111827;--muted:#4B5563;--line:#D1D5DB;--blue:#1D4ED8;
---ok:#166534;--okbg:#DCFCE7;--warn:#92400E;--warnbg:#FEF3C7;--bad:#991B1B;--badbg:#FEE2E2}
+:root{
+  --bg:#F4F5F8;--card:#FFFFFF;--text:#0F172A;--muted:#475569;--line:#E2E5EC;--line-strong:#B6BDCB;
+  --accent:#4F46E5;--accent-dark:#3F37C9;--accent-soft:#EEF0FF;
+  --sev-high:#B91C1C;--sev-high-bg:#FEE2E2;--sev-high-tx:#991B1B;
+  --sev-med:#B45309;--sev-med-bg:#FEF3C7;--sev-med-tx:#92400E;
+  --sev-low:#15803D;--sev-low-bg:#DCFCE7;--sev-low-tx:#166534;
+  --radius:18px;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-h1{font-size:20px;margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:14px;color:var(--muted);margin-bottom:2px}
-input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #9CA3AF;border-radius:8px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 14px}
-button.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
-button.chip[aria-pressed=true]{background:#DBEAFE;border-color:var(--blue);color:#1E3A8A;font-weight:600}
-button.chip{border-radius:999px;padding:4px 12px;font-size:15px;margin:2px 4px 2px 0}
-:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
-.muted{color:var(--muted);font-size:15px}
-.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:600;background:#E5E7EB;margin-right:4px}
-.pill.line{background:#1E3A8A;color:#fff}
-.status{display:flex;gap:10px;align-items:center;border-radius:12px;padding:12px 14px;font-weight:600}
-.s-no_verified_issues{background:var(--okbg);color:var(--ok)}.s-caution{background:var(--warnbg);color:var(--warn)}.s-avoid{background:var(--badbg);color:var(--bad)}
-.hero{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:10px 0 2px}
-.hero small{font-size:18px;font-weight:400;color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.train{font-size:20px;margin:6px 0 2px}.small{font-size:14px}h2{font-size:20px;margin:0 0 4px}h3{font-size:17px;margin:18px 0 6px}.legend2{list-style:none;padding:0}.legend2 li{margin:4px 0}.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
-.timeline{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0;font-size:13px;color:#fff;font-weight:600}
-.timeline div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.risk{border-left:6px solid #9CA3AF;padding-left:12px;margin:12px 0}
-.risk.high{border-color:#B91C1C}.risk.medium{border-color:#B45309}.risk.low{border-color:#15803D}
-.risk a{color:var(--blue)}
-details summary{cursor:pointer}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:20px 16px 36px}
+a{color:var(--accent-dark);overflow-wrap:anywhere}
+li,p,h4,.why{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* header */
+header{display:block;text-align:left;margin:4px 0 24px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo i{display:block;height:5px;border-radius:3px;background:#fff}
+.logo b{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.logo b i:nth-child(1){width:16px}.logo b i:nth-child(2){width:11px;opacity:.85}.logo b i:nth-child(3){width:6px;opacity:.7}
+h1{font-size:20px;font-weight:600;line-height:1.2;margin:0;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:16px 0 0;overflow-wrap:anywhere;text-wrap:balance}
+.desc{color:var(--muted);font-size:15px;line-height:1.5;margin:8px 0 0;max-width:36ch}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:20px;margin:0 0 2px;letter-spacing:-.01em}
+h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.muted{color:var(--muted)}.small{font-size:14px}
+
+/* form */
+label,.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+select,input{width:100%;min-height:48px;font:inherit;color:var(--text);padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:12px;background:#fff}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;text-overflow:ellipsis}
+.route{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:end}
+.swap{width:48px;min-height:48px;padding:0;border-radius:12px;font-size:20px;line-height:1}
+.field{margin-top:16px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line-strong);background:#fff;color:var(--text);padding:8px 16px;font-weight:600}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.6;cursor:progress}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;min-height:52px;width:100%;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+button.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.quick{margin-top:8px}
+button.chip{border-radius:999px;font-weight:500;font-size:15px;padding:8px 14px;display:inline-flex;align-items:center;gap:7px}
+button.chip[data-icon]::before{content:attr(data-icon);font-size:16px;line-height:1}
+button.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.chip[aria-pressed=true]::after{content:"✓";font-size:14px}
+.go{margin-top:20px}
+
+/* hero */
+.herocard{background:linear-gradient(160deg,#fff 0%,var(--accent-soft) 130%)}
+.hero{font-size:clamp(46px,15vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.035em;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.why{font-size:17px;margin:0 0 14px}
+.train{font-size:19px;margin:0 0 4px;font-weight:600}
+.status-line{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+
+/* pills / tags */
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:#EDEFF4;color:#1F2937;margin:0 6px 4px 0;line-height:1.5}
+.pill.est{background:var(--accent-soft);color:var(--accent-dark)}
+.pill.plus{white-space:nowrap;flex:none;background:var(--accent);color:#fff;font-size:14px;padding:3px 12px}
+.pill.new{background:var(--sev-med-bg);color:var(--sev-med-tx)}.pill.res{background:var(--sev-low-bg);color:var(--sev-low-tx)}
+.sev{display:inline-flex;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin:0 6px 4px 0}
+.sev.high{background:var(--sev-high-bg);color:var(--sev-high-tx)}.sev.medium{background:var(--sev-med-bg);color:var(--sev-med-tx)}.sev.low{background:var(--sev-low-bg);color:var(--sev-low-tx)}
+
+/* timeline + buffer bars */
+.tl{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#E8EAF1;margin:12px 0 8px}
+.tl .ride{background:var(--accent)}.tl .slack{background:#C7CBF5}
+.tl-labels{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.tl-labels strong{color:var(--text);display:block;font-size:16px}
+.tl-labels div:last-child{text-align:right}
+.timeline{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:10px 0;gap:2px}
+.timeline div{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;font-weight:700;color:#fff;min-width:34px}
+.legend2{list-style:none;padding:0;margin:6px 0 0}
+.legend2 li{margin:8px 0;padding-left:20px;position:relative}
+.legend2 i{position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:4px}
+
+/* risks */
+.risk{border:1px solid var(--line);border-left:6px solid var(--line-strong);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+.risk.high{border-left-color:var(--sev-high)}.risk.medium{border-left-color:var(--sev-med)}.risk.low{border-left-color:var(--sev-low)}
+.rhead{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.badge{display:inline-flex;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;background:#1E293B;color:#fff}
+.risk h4{font-size:16px;margin:2px 0 8px;text-transform:capitalize}
+.risk p{margin:6px 0}
+.src{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border:1px solid var(--line-strong);border-radius:999px;font-size:14px;text-decoration:none;color:var(--text);margin:2px 6px 2px 0}
+.src b{font-size:12px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent-dark)}
+.src b.un{background:#EDEFF4;color:#374151}
+.warn{background:var(--sev-med-bg);color:var(--sev-med-tx);border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:600;font-size:15px}
+
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent-dark)}
 ol,ul{padding-left:22px;margin:6px 0}
-.trace li{list-style:none}.trace{padding-left:0}
-.new{background:var(--warnbg);color:var(--warn)}.res{background:var(--okbg);color:var(--ok)}
-@media (prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
+li{margin:4px 0}
+
+/* progress / trace */
+#traceWrap{padding:2px 18px 10px}
+button.tgl{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:48px;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text);font-size:16px;font-weight:700;text-align:left}
+button.tgl:hover{border-color:transparent;color:var(--accent-dark)}
+.chev{flex:none;color:var(--muted)}
+button.tgl[aria-expanded=true] .chev{transform:rotate(180deg)}
+.trace{list-style:none;padding:0;margin:4px 0 0}
+.trace>li{display:flex;gap:12px;align-items:flex-start;margin:0;padding:10px 0;position:relative}
+.trace>li:not(:last-child)::after{content:"";position:absolute;left:10px;top:34px;bottom:-8px;width:2px;background:var(--line)}
+.ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin-top:1px;font-size:12px;font-weight:800}
+.trace>li.done .ic{background:var(--accent);color:#fff}.trace>li.done .ic::before{content:"\2713"}
+.trace>li.run .ic{border:3px solid var(--accent-soft);border-top-color:var(--accent)}
+.sb{min-width:0;flex:1}
+.sh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.st{font-weight:600;font-size:15px}
+.trace>li:not(.run):not(.done) .st{color:var(--muted)}
+.by{display:inline-flex;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;letter-spacing:.01em}
+.by-ts{background:#E0F2FE;color:#075985}.by-te{background:#EDE9FE;color:#5B21B6}.by-cl{background:#FFEDD5;color:#9A3412}.by-oc{background:#E5E7EB;color:#1F2937}
+.sum{margin-top:2px}
+.items{list-style:none;padding:0;margin:6px 0 0}
+.it{margin:0;padding:6px 0;font-size:14px;border-top:1px solid var(--line)}
+.it.q{display:flex;gap:8px;align-items:baseline}
+.it.q .qt{min-width:0;flex:1;overflow-wrap:anywhere}.it .cnt{flex:none;font-weight:700;color:var(--accent-dark);white-space:nowrap}.it .cnt.bad{color:var(--sev-high-tx)}
+.it.p{display:flex;gap:10px;align-items:center}
+.fav{flex:none;width:24px;height:24px;border-radius:6px;object-fit:contain;background:#fff}
+.fav.av{display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.pn{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.3}
+.pn strong{font-size:14px;overflow-wrap:anywhere}.pn .dm{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ob{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent-dark)}
+.ob.un{background:#EDEFF4;color:#374151}.ob.fail{background:var(--sev-high-bg);color:var(--sev-high-tx)}
+.it.t{color:var(--text)}
+.it.p .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+/* category pills: square-ish with a border so they read differently from the round tool/severity pills; text label always shown */
+.cat{display:inline-flex;flex:none;align-items:center;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;border:1px solid currentColor;line-height:1.5;white-space:nowrap}
+.cat-event{background:#CCFBF1;color:#115E59}.cat-weather{background:#E0E7FF;color:#3730A3}.cat-construction{background:#F5E6D3;color:#7C4A1D}.cat-etc{background:#E5E7EB;color:#374151}
+.rtitle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+
+.l1{font-size:22px;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}.l2,.l3{font-size:16px;margin:0 0 6px}
+.pill.gen{background:#EDEFF4;color:#374151;font-weight:600}
+ol.pb{padding-left:22px}ol.pb li{margin:10px 0}
+.more details{border-top:1px solid var(--line)}.more>details:first-child{border-top:0}
+.more>details>summary{flex-wrap:wrap;gap:2px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin:22px 8px 0}
+.alert{border-left:6px solid var(--sev-high);background:#fff}
+
+@media (prefers-reduced-motion:no-preference){
+  .chev{transition:transform .2s ease}
+  .trace>li.run .ic{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .trace>li,.it{animation:rise .25s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  #out>.card{animation:rise .3s ease-out}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:380px){.route{grid-template-columns:1fr;}.swap{width:100%}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Buffer Zone · Seattle</h1><button id="demo" type="button">Try the demo trip</button></header>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><b><i></i><i></i><i></i></b></div>
+    <h1>Buffer Zone</h1>
+  </div>
+  <p class="tag">Fewer surprises on the way.</p>
+  <p class="desc">For Seattle's Link light rail: how much extra time to allow between two stations, with sources.</p>
+</header>
 
 <form id="form" class="card">
-  <div class="row">
+  <div class="route">
     <div><label for="origin">From</label><select id="origin" required></select></div>
+    <button id="swap" class="swap" type="button" aria-label="Swap From and To">⇄</button>
     <div><label for="dest">To</label><select id="dest" required></select></div>
   </div>
-  <div class="row">
-    <div><label for="arrive">Arrive by (date and time)</label><input id="arrive" type="datetime-local" required></div>
+  <div class="field">
+    <label for="arrive">Arrive by</label>
+    <input id="arrive" type="datetime-local" required>
+    <div class="chiprow quick" id="quick" role="group" aria-label="Quick date">
+      <button type="button" class="chip" id="qToday" aria-pressed="false">Today</button>
+      <button type="button" class="chip" id="qTomorrow" aria-pressed="false">Tomorrow</button>
+    </div>
   </div>
-  <div class="row"><div><span class="muted" id="acc-l">Access needs</span><div role="group" aria-labelledby="acc-l" id="chips"></div></div></div>
-  <p style="margin:12px 0 0"><button class="primary" id="go" type="submit">Check my trip</button></p>
+  <div class="field">
+    <span class="lbl" id="acc-l">Access needs</span>
+    <div class="chiprow" role="group" aria-labelledby="acc-l" id="chips"></div>
+  </div>
+  <div class="go"><button class="primary" id="go" type="submit">Check my trip</button></div>
 </form>
 
-<details id="traceWrap" class="card" hidden open style="margin-top:8px"><summary><strong>How we checked</strong></summary><ul class="trace" id="trace"></ul></details>
+<section id="traceWrap" class="card" hidden aria-label="How we checked">
+  <button type="button" id="traceToggle" class="tgl" aria-expanded="true" aria-controls="tracePanel">
+    <span>How we checked</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div id="tracePanel"><ul class="trace" id="trace"></ul></div>
+</section>
 <div id="out" aria-live="polite"></div>
+<footer>Not affiliated with Sound Transit or King County Metro. Times and minutes are estimates.</footer>
 </main>
 
 <script>
@@ -68,107 +208,169 @@ fetch("/api/stations").then(r=>r.json()).then(L=>{for(const id of ["origin","des
   $("#origin").value="U District";$("#dest").value="SeaTac/Airport"});
 const seaNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
 $("#arrive").min=seaNow();$("#arrive").value=seaNow();
-const ACCESS=["Step-free","Low vision","Deaf/HoH","Luggage/stroller","Low-stimulation"];
+// quick date chips (visual convenience; the value still goes through the same #arrive input)
+const dayPlus=(ymd,n)=>{const d=new Date(ymd+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function syncQuick(){const v=$("#arrive").value.slice(0,10),t=seaNow().slice(0,10);
+  $("#qToday").setAttribute("aria-pressed",String(v===t));$("#qTomorrow").setAttribute("aria-pressed",String(v===dayPlus(t,1)))}
+function setDay(n){const now=seaNow(),time=$("#arrive").value.slice(11)||now.slice(11);let v=`${dayPlus(now.slice(0,10),n)}T${time}`;if(v<now)v=now;$("#arrive").value=v;syncQuick()}
+$("#qToday").onclick=()=>setDay(0);$("#qTomorrow").onclick=()=>setDay(1);$("#arrive").addEventListener("input",syncQuick);syncQuick();
+$("#swap").onclick=()=>{const a=$("#origin").value;$("#origin").value=$("#dest").value;$("#dest").value=a};
+
+const ACCESS=[["Step-free","♿"],["Low vision","👁"],["Deaf/HoH","🦻"],["Luggage/stroller","🧳"],["Low-stimulation","🔇"]];
 let lastResult=null, busy=false;
 const chips=$("#chips");
-ACCESS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=a;b.setAttribute("aria-pressed","false");
+ACCESS.forEach(([a,ic])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=a;b.dataset.icon=ic;b.setAttribute("aria-pressed","false");
   b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true"); if(lastResult&&!busy) rejudge();};chips.append(b)});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return u}};
 const body=()=>({origin:$("#origin").value,dest:$("#dest").value,arrive_by:$("#arrive").value,
   access:[...chips.querySelectorAll("[aria-pressed=true]")].map(b=>b.textContent)});
-$("#demo").onclick=()=>{$("#origin").value="U District";$("#dest").value="SeaTac/Airport";$("#form").requestSubmit();};
 $("#form").onsubmit=e=>{e.preventDefault();check()};
 
-function step(t,done){const li=document.createElement("li");li.innerHTML=(done?"✓ ":'<span class="spin" aria-hidden="true">◐</span> ')+t;$("#trace").append(li);return li}
+const steps={};
+// "How we checked": stays on the page after the answer; the open/closed choice persists across re-runs
+function setTrace(open){$("#tracePanel").hidden=!open;$("#traceToggle").setAttribute("aria-expanded",String(open))}
+$("#traceToggle").onclick=()=>setTrace($("#traceToggle").getAttribute("aria-expanded")!=="true");
+const CATS=["Event","Weather","Construction","Etc"];
+const catPill=c=>{const k=CATS.includes(c)?c:"Etc";return `<span class="cat cat-${k.toLowerCase()}">${k}</span>`};
+const typeCat=t=>({event_crowding:"Event",weather:"Weather",elevator_outage:"Construction",closure:"Construction",detour:"Construction",schedule_change:"Construction",delay:"Construction",outage:"Construction"})[t]||"Etc";
+function addItem(ul,it){const li=document.createElement("template");li.innerHTML=itemHTML(it).trim();const el=li.content.firstElementChild;
+  const rank=it.kind==="text"?99:Math.max(0,CATS.indexOf(it.category));el.dataset.rank=rank;
+  const after=[...ul.children].find(c=>+c.dataset.rank>rank);after?ul.insertBefore(el,after):ul.append(el)}
+const BYCLS={"Tavily Search":"ts","Tavily Extract":"te","Claude":"cl","Our code":"oc"};
+function finishRunning(){document.querySelectorAll("#trace>li.run").forEach(x=>x.className="done")}
+function avatar(img){const d=img.dataset.d||"?";let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))%360;
+  const a=document.createElement("span");a.className="fav av";a.style.background=`hsl(${h},55%,36%)`;a.setAttribute("aria-hidden","true");a.textContent=d.replace(/^www\./,"")[0].toUpperCase();img.replaceWith(a)}
+function itemHTML(it){
+  if(it.kind==="query")return `<li class="it q">${catPill(it.category)}<span class="qt">${esc(it.text)}</span><span class="cnt${it.error?" bad":""}">${it.error?"failed":it.count+" result"+(it.count===1?"":"s")}</span></li>`;
+  if(it.kind==="page")return `<li class="it p"><img class="fav" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer" data-d="${esc(it.domain)}" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.domain)}&sz=64" onerror="avatar(this)">
+    <div class="pn"><strong>${esc(it.name)}</strong><span class="dm">${esc(it.domain)}</span></div><div class="side">${catPill(it.category)}${it.ok?`<span class="ob${it.official?"":" un"}">${it.official?"Official":"Unofficial"}</span>`:`<span class="ob fail">couldn't read</span>`}</div></li>`;
+  return `<li class="it t">${esc(it.text)}</li>`}
+function onStep(d){
+  if(d.phase==="start"){const li=document.createElement("li");li.className="run";
+    li.innerHTML=`<span class="ic" aria-hidden="true"></span><div class="sb"><div class="sh"><span class="st">${esc(d.label)}</span><span class="by by-${BYCLS[d.by]||"oc"}">${esc(d.by)}</span></div><div class="sum small muted"></div><ul class="items"></ul></div>`;
+    $("#trace").append(li);steps[d.id]=li;return}
+  const li=steps[d.id];if(!li)return;
+  if(d.phase==="item")addItem(li.querySelector(".items"),d.item);
+  if(d.phase==="done"){li.className="done";if(d.summary)li.querySelector(".sum").textContent=d.summary}
+}
 async function check(){
-  busy=true;$("#go").disabled=true;$("#out").before($("#traceWrap"));$("#out").innerHTML="";$("#trace").innerHTML="";$("#traceWrap").hidden=false;$("#traceWrap").open=true;
+  busy=true;$("#go").disabled=true;$("#out").innerHTML="";$("#trace").innerHTML="";for(const k in steps)delete steps[k];$("#traceWrap").hidden=false;
   const r=await fetch("/api/advise",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body())});
-  if(!r.ok){const j=await r.json().catch(()=>({}));$("#out").innerHTML=`<div class="card" role="alert">⚠ ${esc(typeof j.detail==="string"?j.detail:"Please check the form.")}</div>`;busy=false;$("#go").disabled=false;$("#traceWrap").hidden=true;return}
+  if(!r.ok){const j=await r.json().catch(()=>({}));$("#out").innerHTML=`<div class="card alert" role="alert">⚠ ${esc(typeof j.detail==="string"?j.detail:"Please check the form.")}</div>`;busy=false;$("#go").disabled=false;$("#traceWrap").hidden=true;return}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   try{while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
     let i;while((i=buf.indexOf("\n\n"))>=0){const blk=buf.slice(0,i);buf=buf.slice(i+2);handle(blk)}}}
-  catch(e){$("#out").innerHTML=`<div class="card">Something went wrong: ${esc(e.message)}</div>`}
-  busy=false;$("#go").disabled=false;$("#traceWrap").open=false;
+  catch(e){$("#out").innerHTML=`<div class="card alert">Something went wrong: ${esc(e.message)}</div>`}
+  finishRunning();busy=false;$("#go").disabled=false;
 }
 function handle(blk){
   const ev=blk.match(/^event: (.*)$/m)?.[1],d=JSON.parse(blk.match(/^data: (.*)$/m)?.[1]||"{}");
-  if(ev==="searching")step(`Searching official sources:<br><span class="muted">${d.queries.map(esc).join("<br>")}</span>`,true);
-  if(ev==="searched")step(`Searched: ${d.searches.map(s=>`${esc(s.label)} (${s.count}${s.error?", failed":""})`).join(" · ")}`,true);
-  if(ev==="reading")step(`Read ${d.urls.length} official pages:<br>${d.urls.map(u=>`<a class="muted" href="${esc(u)}">${esc(u.slice(0,80))}</a>`).join("<br>")}`,true);
-  if(ev==="schedule")step(`Reading the 1 Line timetable: <a class="muted" href="${esc(d.url)}">${esc(d.url)}</a>`,true);
-  if(ev==="scheduled")step(d.ok?`Parsed ${d.trips} scheduled weekday trips and the frequency guide`:"Timetable page could not be read (no timetable times will be shown)",true);
-  if(ev==="recorded_events")step(`Live search found no event info for this date; using recorded data for events (captured ${esc(d.captured_at)})`,true);
-  if(ev==="cached")step(`Using recorded data (captured ${esc(d.captured_at)})`,true);
-  if(ev==="judging")step("Claude is structuring alerts and judging your trip…",false);
-  if(ev==="entities")step(`Alerts kept after merging duplicates: ${d.found}`,true);
-  if(ev==="diff")step(d.first_check?"First check saved as baseline":`Compared with last check (${esc(d.checked_at)}): ${d.new.length} new, ${d.resolved.length} resolved`,true);
-  if(ev==="error"){$("#out").innerHTML=`<div class="card" role="alert">⚠ ${esc(d.message)}</div>`}
+  if(ev==="step")onStep(d);
+  if(ev==="error"){$("#out").innerHTML=`<div class="card alert" role="alert">⚠ ${esc(d.message)}</div>`}
   if(ev==="result"){d.accessLabel=body().access.join(", ")||"none";lastResult=d;render(d)}
 }
 async function rejudge(){
   busy=true;$("#out").style.opacity=.5;
   try{const r=await fetch("/api/rejudge",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body())});
-    const d=await r.json();if(!r.ok||d.error){$("#out").innerHTML=`<div class="card" role="alert">${esc(d.error||(typeof d.detail==="string"?d.detail:"Could not re-judge."))}</div>`}else{d.changes_since_last=lastResult.changes_since_last;d.cached_at=lastResult.cached_at;d.prev=lastResult.buffer.recommended_minutes;d.prevAccess=lastResult.accessLabel||"none";d.accessLabel=body().access.join(", ")||"none";lastResult=d;render(d)}}
+    const d=await r.json();if(!r.ok||d.error){$("#out").innerHTML=`<div class="card alert" role="alert">${esc(d.error||(typeof d.detail==="string"?d.detail:"Could not re-judge."))}</div>`}else{d.changes_since_last=lastResult.changes_since_last;d.cached_at=lastResult.cached_at;d.prev=lastResult.buffer.recommended_minutes;d.prevAccess=lastResult.accessLabel||"none";d.accessLabel=body().access.join(", ")||"none";lastResult=d;render(d)}}
   finally{busy=false;$("#out").style.opacity=1}
 }
 const bufTxt=n=>n>0?`+${n} min`:"no extra buffer";
 const tm=iso=>new Date(iso).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
 function when(iso){return new Date(iso).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
-function trainLine(d){const T=d.train,o=$("#origin").value,t=$("#dest").value;if(!T)return "";
-  if(T.mode==="too_early")return `<p class="train">No scheduled train gets you there on time with this buffer. The first train from ${esc(o)} is at <strong>${esc(tm(T.first_departure))}</strong>.</p>`;
-  const est=T.is_estimate;
-  return `<p class="train">Take the ${est?"~":""}<strong>${esc(tm(T.depart_at))}</strong> Link train from ${esc(o)} <span class="muted">(arrives ${esc(t)} about ${esc(tm(T.arrives_at))})</span>${est?` <span class="pill new">estimate</span>`:""}</p>
-  <p class="muted small">arrive by ${esc(when(T.arrive_by))} · ${est?"estimated":"scheduled"} ride ${T.ride_minutes} min · buffer ${T.buffer_minutes} min</p>`}
-function scheduleBlock(d){const T=d.train;if(!T)return "";
-  const src=T.source_url?`<a href="${esc(T.source_url)}" target="_blank" rel="noopener">${esc(dom(T.source_url))} · 1 Line schedule</a> <span class="pill">Official</span>`:"no schedule page retrieved";
-  const f=T.frequency_minutes?`Link runs about every ${T.frequency_minutes} min (${esc(T.frequency_source)})`:"Link frequency not verified";
-  const why=T.mode==="timetable"?`Departure is the latest ${esc(T.day_name)} timetable trip where departure + scheduled ride + buffer is on or before your arrive-by time.`
-    :T.mode==="estimate"?`No ${esc(T.day_name)} timetable could be read, so the departure time is an estimate (arrive-by − buffer − ride). Not a scheduled time.`:"";
-  return `<h3>Schedule evidence</h3><ul><li>Source: ${src}</li><li>${f}</li><li>Ride time: ${T.ride_minutes} min (${esc(T.ride_label)})</li>${why?`<li>${why}</li>`:""}</ul>`}
-const COLORS=["#4B5563","#B45309","#B91C1C","#7C3AED","#0F766E","#BE185D"];
+const CATCOL={Event:"#0F766E",Weather:"#4338CA",Construction:"#7C4A1D",Etc:"#475569"};
+const isOff=u=>/soundtransit|weather\.gov|kingcounty|seattle\.gov|lumenfield|seahawks|climatepledgearena|nhl\.com|seattlecenter|mlb\.com/.test(u);
+const srcChip=(u,label)=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(label||dom(u))} <b class="${isOff(u)?"":"un"}">${isOff(u)?"Official":"Unofficial"}</b></a>`;
+// text cleanup: no raw URLs, no nested parentheses, no repeated "(estimate)"
+function clean(t){let x=String(t||"").replace(/https?:\/\/\S+/g,"").replace(/\s*\((?:estimate|unverified)[^)]*\)/gi,"").replace(/;?\s*source:\s*/gi," ");
+  for(let i=0;i<3;i++)x=x.replace(/\(([^()]*)\)/g,", $1");
+  return x.replace(/\s+([,.;])/g,"$1").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim()}
+const short=(t,n=150)=>{const c=clean(t),m=c.match(/^.*?[.!?](\s|$)/),f=(m?m[0]:c).trim();return f.length>n?f.slice(0,n-1).trimEnd()+"…":f};
+const station=e=>String((e.where||(e.key||"").split("|")[0])).split(",")[0].replace(/\s*Station\s*$/i,"").trim();
+function cause(e,c){if(e&&e.type==="elevator_outage")return `${station(e)} elevator outage`;if(e&&e.type==="weather")return "rain forecast";return clean(String(c?c.label:(e?e.where:"")).replace(/\s*\([^)]*\)/g,""))}
+function whySentence(d,comps,ent){
+  if(!comps.length){const T=d.train,day=T?new Date(T.arrive_by).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}):"this date";return `No verified disruptions found for ${esc(day)}.`}
+  const x=comps.map(c=>{const e=ent(c.entity_id);let t=`${cause(e,c)} +${c.minutes} min`;
+    if(e&&e.type==="event_crowding"&&e.event_end&&e.end_is_estimated)t+=`, with the estimated end about ${tm(e.event_end)}`;
+    return t}).join("; ");
+  return esc(x[0].toUpperCase()+x.slice(1))+" (est.)"}
+function boardLine(d){const T=d.train;if(!T)return "";
+  if(T.mode==="too_early")return `<strong>Board:</strong> no scheduled train gets you there in time. The first train from ${esc($("#origin").value)} is at ${esc(tm(T.first_departure))}.`;
+  return T.is_estimate?`<strong>Board:</strong> around ${esc(tm(T.depart_at))} <span class="pill est">estimate</span>, arrives about ${esc(tm(T.arrives_at))}`
+    :`<strong>Take the ${esc(tm(T.depart_at))} train</strong>, arrives about ${esc(tm(T.arrives_at))}`}
+function planBlock(d){const T=d.train;if(!T)return "";const o=esc($("#origin").value),t=esc($("#dest").value);
+  if(T.mode==="too_early")return `<ol><li>The first train from ${o} is at ${esc(tm(T.first_departure))}. Plan another way to arrive by ${esc(tm(T.arrive_by))}.</li></ol>`;
+  const est=T.is_estimate,slack=Math.max(0,Math.round((new Date(T.arrive_by)-new Date(T.arrives_at))/60000));
+  const rainy=(d.buffer?.components||[]).some(c=>(d.entities||[]).find(e=>e.key===c.entity_id)?.type==="weather");
+  const steps=[...(rainy?["Bring a rain layer and allow extra time to walk to the station."]:[]),`Board at ${o} ${est?"around":"at"} ${tm(T.depart_at)}.`,`Ride about ${T.ride_minutes} min to ${t}, arriving about ${tm(T.arrives_at)}.`,
+    ...(rainy?[]:[slack>0?`That leaves ${slack} min before your ${tm(T.arrive_by)} deadline.`:`You arrive right at your ${tm(T.arrive_by)} deadline.`])];
+  const day=T.service_day?T.service_day[0].toUpperCase()+T.service_day.slice(1):"";
+  const ev=[T.mode==="timetable"?`${day} timetable applied`:`No ${T.day_name} timetable for these stations, so times are estimated`,
+    T.frequency_minutes?`trains about every ${T.frequency_minutes} min`:"",`${T.ride_minutes} min ${T.mode==="timetable"?"scheduled":"estimated"} ride`].filter(Boolean).join(" · ");
+  return `<ol>${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+   <p class="muted small">Evidence: ${esc(ev)}</p>
+   <p>${T.source_url?srcChip(T.source_url,"soundtransit.org 1 Line schedule"):`<span class="pill gen">General estimate, no schedule source</span>`}</p>`}
+const ALERTS="https://www.soundtransit.org/ride-with-us/service-alerts";
+function planB(d){return (d.backup||[]).slice(0,3).map(raw=>{const unver=/unverified/i.test(raw),txt=short(raw,170);if(!txt)return "";
+  const chip=!unver&&/service alerts|rider alerts|sound transit alerts/i.test(raw)?srcChip(ALERTS,"soundtransit.org service alerts"):`<span class="pill gen">General advice, not sourced</span>`;
+  return `<li>${esc(txt)} ${chip}</li>`}).join("")}
+function breakdown(comps,ent){if(!comps.length)return "";
+  const col=c=>CATCOL[typeCat((ent(c.entity_id)||{}).type)];
+  return `<div class="timeline" role="img" aria-label="Buffer: ${esc(comps.map(c=>`${cause(ent(c.entity_id),c)} ${c.minutes} minutes`).join(", "))}">${comps.map(c=>`<div style="flex:${c.minutes};background:${col(c)}">+${c.minutes}</div>`).join("")}</div>
+   <ul class="legend2">${comps.map(c=>`<li><i style="background:${col(c)}"></i>${esc(cause(ent(c.entity_id),c))} +${c.minutes} min</li>`).join("")}</ul>`}
+function whyCard(e,mins){
+  const sevI={high:"▲ High",medium:"◆ Medium",low:"● Low"}[e.severity]||esc(e.severity);
+  const urls=(e.source_urls||[]).map(u=>srcChip(u)).join("");
+  return `<article class="risk ${esc(e.severity)}"><div class="rhead"><span class="rtitle">${catPill(typeCat(e.type))}<strong>${esc((t=>t[0].toUpperCase()+t.slice(1))(cause(e,(d_comps||[]).find(c=>c.entity_id===e.key))))}</strong></span><span class="pill plus">+${mins} min</span></div>
+   <div><span class="sev ${esc(e.severity)}">${sevI}</span></div><p>${esc(e.type==="weather"?clean(e.impact_for_rider):short(e.impact_for_rider))}</p>${urls||`<span class="pill gen">no source link</span>`}</article>`}
+let d_comps=[];
+function timelineCard(d){const T=d.train;if(!T||T.mode==="too_early"||!T.depart_at||!T.arrives_at)return "";
+  const ride=Math.max(1,T.ride_minutes),slack=Math.max(0,Math.round((new Date(T.arrive_by)-new Date(T.arrives_at))/60000));
+  return `<div class="card"><h3 style="margin-top:0">Your trip</h3>
+   <div class="tl" role="img" aria-label="Leave ${esc(tm(T.depart_at))}, ride ${ride} minutes, arrive by ${esc(tm(T.arrive_by))}"><div class="ride" style="flex:${ride}"></div>${slack?`<div class="slack" style="flex:${slack}"></div>`:""}</div>
+   <div class="tl-labels"><div><strong>${T.is_estimate?"~":""}${esc(tm(T.depart_at))}</strong>Leave</div><div style="text-align:center"><strong>${ride} min</strong>Ride</div><div><strong>${esc(tm(T.arrive_by))}</strong>Arrive by</div></div></div>`}
 function riskCard(e,mins){
-  const urls=(e.source_urls||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(dom(u))}</a> <span class="pill">${/soundtransit|weather\.gov|kingcounty|seattle\.gov/.test(u)?"Official":"Unofficial"}</span>`).join(" ");
-  const sevI={high:"▲ HIGH",medium:"◆ MEDIUM",low:"● LOW"}[e.severity]||esc(e.severity);
-  return `<div class="risk ${esc(e.severity)}"><div><span class="pill line">${esc((e.key||"").split("|")[0])}</span><strong>${esc((e.type||"").replace(/_/g," "))} · ${esc(e.where)}</strong>${mins?` <span class="pill new">+${mins} min (est.)</span>`:""}</div>
-   <div><span class="pill">${esc(e.state)}</span><span class="pill">On your route</span><span class="pill">${sevI}</span></div>
-   <div>${esc(e.impact_for_rider)}</div>${e.buffer_reason?`<div class="muted">Why: ${esc(e.buffer_reason)}${e.station_role&&e.station_role!=="n/a"?` (role: ${esc(e.station_role)})`:""}</div>`:""}${e.warning?`<div role="note"><strong>⚠ ${esc(e.warning)}</strong></div>`:""}<div class="muted">${e.as_of?"as of "+esc(e.as_of)+" · ":""}${e.in_effect?"in effect "+esc(e.in_effect)+" · ":""}${urls||"no source link"}</div></div>`}
+  const urls=(e.source_urls||[]).map(u=>{const off=/soundtransit|weather\.gov|kingcounty|seattle\.gov|lumenfield|seahawks|climatepledgearena|nhl\.com|seattlecenter|mlb\.com/.test(u);return `<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(dom(u))} <b class="${off?"":"un"}">${off?"Official":"Unofficial"}</b></a>`}).join("");
+  const sevI={high:"▲ High",medium:"◆ Medium",low:"● Low"}[e.severity]||esc(e.severity);
+  return `<article class="risk ${esc(e.severity)}"><div class="rhead"><span class="rtitle">${catPill(typeCat(e.type))}<span class="badge">${esc((e.key||"").split("|")[0])}</span></span>${mins?`<span class="pill plus">+${mins} min</span>`:""}</div>
+   <h4>${esc((e.type||"").replace(/_/g," "))} · ${esc(e.where)}</h4>
+   <div><span class="pill">${esc(e.state)}</span><span class="pill">On your route</span><span class="sev ${esc(e.severity)}">${sevI}</span></div>
+   <p>${esc(e.impact_for_rider)}</p>${e.buffer_reason?`<p class="muted small">Why: ${esc(e.buffer_reason)}${e.station_role&&e.station_role!=="n/a"?` (role: ${esc(e.station_role)})`:""}</p>`:""}${e.warning?`<div class="warn" role="note">⚠ ${esc(e.warning)}</div>`:""}
+   <p class="muted small">${e.as_of?"as of "+esc(e.as_of)+" · ":""}${e.in_effect?"in effect "+esc(e.in_effect)+" · ":""}${urls?"":"no source link"}</p>${urls}</article>`}
 function render(d){
-  $("#out").before($("#traceWrap"));
-  const B=d.buffer||{};const comps=B.components||[];
+  const B=d.buffer||{},comps=B.components||[],N=B.recommended_minutes||0;d_comps=comps;
+  const ent=k=>(d.entities||[]).find(e=>e.key===k);
   const minsFor={};comps.forEach(c=>{if(c.entity_id)minsFor[c.entity_id]=c.minutes});
   const rank={high:3,medium:2,low:1};
   const risks=[...(d.entities||[])].sort((a,b)=>(minsFor[b.key]||0)-(minsFor[a.key]||0)||rank[b.severity]-rank[a.severity]);
   const top=risks.filter(e=>minsFor[e.key]>0),rest=risks.filter(e=>!(minsFor[e.key]>0));
+  const warns=risks.filter(e=>e.warning).map(e=>`<div class="warn" role="note">⚠ ${esc(clean(e.warning))}</div>`).join("");
   const c=d.changes_since_last||{};
-  const chg=c.first_check?`<p class="muted">First check saved. Re-check later to see what changed.</p>`:
-    `<p><span class="pill new">NEW ${c.new.length}</span><span class="pill res">RESOLVED ${c.resolved.length}</span><span class="pill">CHANGED ${c.changed.length}</span><span class="pill">UNCHANGED ${c.unchanged_count}</span> <span class="muted">since ${esc(c.checked_at)}</span></p>
-    ${c.new.length?`<div class="muted">New: ${c.new.map(esc).join("; ")}</div>`:""}${c.resolved.length?`<div class="muted">Resolved: ${c.resolved.map(esc).join("; ")}</div>`:""}${c.changed.length?`<div class="muted">Changed: ${c.changed.map(esc).join("; ")}</div>`:""}`;
+  const chg=c.first_check?`<p class="muted small" style="margin:10px 0">First check saved as your baseline. Re-check later to see what changed.</p>`:
+    `<details><summary><span class="pill new">NEW ${c.new.length}</span><span class="pill res">RESOLVED ${c.resolved.length}</span><span class="pill">CHANGED ${c.changed.length}</span><span class="pill">UNCHANGED ${c.unchanged_count}</span><span class="muted small">since ${esc(c.checked_at)}</span></summary>
+    ${c.new.length?`<p class="small">New: ${c.new.map(esc).join("; ")}</p>`:""}${c.resolved.length?`<p class="small">Resolved: ${c.resolved.map(esc).join("; ")}</p>`:""}${c.changed.length?`<p class="small">Changed: ${c.changed.map(esc).join("; ")}</p>`:""}${!c.new.length&&!c.resolved.length&&!c.changed.length?`<p class="small muted">Nothing changed.</p>`:""}</details>`;
+  const pb=planB(d);
   $("#out").innerHTML=`
-   ${d.cached_at?`<p class="muted"><span class="pill">recorded data</span> All evidence is from a recording captured at ${esc(d.cached_at)}, not a live search.</p>`:""}${d.events_recorded_at?`<p class="muted"><span class="pill">recorded data</span> Event information is from a recording captured at ${esc(d.events_recorded_at)} (live search found none for this date).</p>`:""}
-   <div class="card">
-    <div class="hero">${B.recommended_minutes>0?`Add ${B.recommended_minutes} min`:"No extra buffer"}</div>
-    ${d.prev!==undefined&&d.prev!==B.recommended_minutes?`<div role="status"><strong>${esc(d.accessLabel)}</strong>: ${bufTxt(d.prev)} → ${bufTxt(B.recommended_minutes)} (estimate)</div>`:""}
-    <p>${esc(d.why)}</p>
-    ${trainLine(d)}
+   ${d.cached_at?`<p class="muted small"><span class="pill">recorded data</span> All evidence is from a recording captured at ${esc(d.cached_at)}, not a live search.</p>`:""}${d.events_recorded_at?`<p class="muted small"><span class="pill">recorded data</span> Event information is from a recording captured at ${esc(d.events_recorded_at)}. Live search found none for this date.</p>`:""}
+   <div class="card herocard">
+    <div class="hero">${N>0?`Add ${N} min`:"No extra buffer"}</div>
+    ${d.prev!==undefined&&d.prev!==N?`<div class="status-line" role="status"><strong>${esc(d.accessLabel)}</strong>: ${bufTxt(d.prev)} → ${bufTxt(N)}</div>`:""}
+    <p class="l1">${N>0?`Leave ${N} min earlier`:"No need to leave earlier"}</p>
+    <p class="l2"><strong>Why:</strong> ${whySentence(d,comps,ent)}</p>
+    <p class="l3">${boardLine(d)}</p>
+    <p class="muted small" style="margin:10px 0 0">Ride time is an estimate. Check live Sound Transit alerts right before you leave.</p>
    </div>
-   <section class="card details" aria-labelledby="dt"><h2 id="dt">Details</h2>
-    <p class="muted small">Ride time is an estimate. Check live Sound Transit alerts right before you leave.</p>
-    ${comps.length?`<h3>Buffer breakdown <span class="muted small">(every minute is tied to a cited source · all minutes are estimates · confidence: ${esc(B.confidence)})</span></h3>
-    <div class="timeline" role="img" aria-label="Buffer: ${comps.map(x=>x.label+" "+x.minutes+" minutes").join(", ")}">
-      ${comps.map((x,i)=>`<div style="flex:${x.minutes};background:${COLORS[i%COLORS.length]}">+${x.minutes}</div>`).join("")}</div>
-    <ul class="legend2">${comps.map((x,i)=>`<li><i style="background:${COLORS[i%COLORS.length]}"></i><strong>${esc(x.label)} +${x.minutes} min</strong> — ${esc(x.reason)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul>`:""}
-    ${scheduleBlock(d)}
-    <h3>Risks</h3>${top.length?top.map(e=>riskCard(e,minsFor[e.key])).join(""):`<p>No verified disruptions are adding minutes.</p>`}
-    ${rest.length?`<details><summary>Not affecting your buffer (${rest.length})</summary>${rest.map(e=>riskCard(e,minsFor[e.key])).join("")}</details>`:""}
-    <h3>Plan</h3><ol>${(d.plan||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-    <h3>If it goes wrong</h3><ol>${(d.backup||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-    <details><summary>Not verified</summary><ul>${(d.gaps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
-    <h3>Since your last check</h3>${chg}
-    <div id="traceSlot"></div>
-    <p><button class="primary" type="button" onclick="check()">Re-check before you go</button></p>
-   </section>`;
-  $("#traceSlot").append($("#traceWrap"));
+   ${timelineCard(d)}
+   <section class="card" aria-labelledby="w-h"><h2 id="w-h">Why</h2>${breakdown(comps,ent)}${top.length?top.map(e=>whyCard(e,minsFor[e.key])).join(""):`<p>No verified disruptions are adding minutes.</p>`}${warns}</section>
+   <section class="card" aria-labelledby="p-h"><h2 id="p-h">Plan</h2>${planBlock(d)}</section>
+   ${pb?`<section class="card" aria-labelledby="b-h"><h2 id="b-h">Plan B</h2><ol class="pb">${pb}</ol></section>`:""}
+   <section class="card more" aria-label="More details">
+    ${chg}
+    <details><summary>Not affecting your buffer (${rest.length})</summary>${rest.length?rest.map(e=>riskCard(e,0)).join(""):`<p class="muted small">Nothing else found on your route.</p>`}</details>
+    <details><summary>Not verified</summary><ul>${(d.gaps||[]).map(x=>`<li>${esc(clean(x))}</li>`).join("")}</ul></details>
+   </section>
+   <p><button class="primary" type="button" onclick="check()">Re-check before you go</button></p>`;
 }
 </script>
 </body>

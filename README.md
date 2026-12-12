@@ -1,85 +1,61 @@
-# Tavily Agent Starter
+# Buffer Zone
 
-A minimal starter repo for building AI agents with live web access via [Tavily](https://tavily.com).
+**Fewer surprises on the way.** For Seattle's Link light rail: how much extra time to allow between two stations, with sources.
 
-Every example runs the same agent two ways: without web access, then with Tavily search and extract tools wired in. The whole point is to give you a clean base you can clone, run in two minutes, and fork into whatever you're building.
+Built for the Claude Community x Tavily Build Day (Seattle), "Ready for Anything" track.
 
-## Setup (10 minutes)
+You pick two 1 Line stations, an arrive-by date and time, and any access needs (step-free, luggage/stroller, low vision, and so on). Buffer Zone reads live public information and answers: **add N minutes**, which train to take, and why. Every added minute is tied to a cited source link. If nothing verified applies, it says "No extra buffer" and never "all clear".
 
-You need two keys and [uv](https://docs.astral.sh/uv/).
+## How it uses Claude
 
-1. **Claude API key:** create one in the [Anthropic Console](https://console.anthropic.com/) → `ANTHROPIC_API_KEY`. At a Build Day, claim your event credits first with the link your host shares, then create the key in that same Console organization.
-2. **Tavily API key:** sign up free at [app.tavily.com](https://app.tavily.com/) → `TAVILY_API_KEY`. At a Build Day, redeem the event code your host gives you for extra credits.
-3. **Claude Code + the Tavily plugin** (optional, recommended): inside a Claude Code session run `/plugin install tavily --marketplace tavily-ai/skills`.
-4. **Clone and install:**
+- Reads the retrieved page text and turns it into structured alerts (elevator outages, closures, events, rain forecasts).
+- Judges each alert for this rider (for example, an elevator outage matters at your boarding station only if you need step-free access) and estimates minutes.
+- Writes the plan and "Plan B" text.
+- Our code then enforces the rules: no minutes without a cited source, the elevator rule, the event-crowding rule, and the rain rule (NWS forecast of at least 60% in the walk/board window). Default model is `claude-sonnet-5-5`; set `CLAUDE_MODEL` to change it.
 
-   ```bash
-   git clone https://github.com/lakshyaag-tavily/tavily-hackathon-starter
-   cd tavily-hackathon-starter
-   uv sync
-   cp .env.example .env    # paste both keys
-   ```
+## How it uses Tavily
 
-5. **Smoke test:** you should see a cited answer.
+Only two Tavily API calls are used:
 
-   ```bash
-   uv run quickstart/claude.py "What shipped in AI this week?"
-   ```
+- **Search** (`app/tavily_tools.py`): seven date-aware queries per run over official domains (Sound Transit alerts and elevator outages, National Weather Service, and Seahawks / Kraken / Seattle Center / T-Mobile Park events).
+- **Extract** (`app/tavily_tools.py`): the full text of the official pages those searches find, the NWS forecast, and Sound Transit's 1 Line schedule page and timetable PDF (real weekday, Saturday and Sunday departure times when the stations are covered).
 
-No Claude credits yet? One working key per team is enough: pair with a teammate and tell your host.
+**Our own code, not Tavily skills:** the entity-style merging of duplicate alerts (`app/entities.py`), the "since your last check" diff (`app/monitor.py`), timetable parsing (`app/schedule.py`), and the fixture replay. We do not use Tavily's entity, monitor, list, research, crawl or map features.
 
-`quickstart/claude.py`, the Deep Agents script and the notebook all run on Claude with just those two keys. Prefer [Nebius Token Factory](https://tokenfactory.nebius.com/)? Add `NEBIUS_API_KEY` and use `quickstart/agent.py` (Nebius only) or `--provider nebius`.
+The "How we checked" panel shows each step as it happens and labels what did the work: Tavily Search, Tavily Extract, Claude, or Our code.
 
-## Where to start
+## Setup
 
-| Folder / File | What's inside | Best for |
-|---|---|---|
-| [`quickstart/`](quickstart/) | Plain Python tool-calling loops using `anthropic` (`claude.py`) or `openai` on Nebius (`agent.py`) + `tavily-python` | Dropping into FastAPI, Slack/Discord bots, or custom scripts without an agent framework |
-| [`langchain-deepagents/`](langchain-deepagents/) | Interactive Jupyter notebook (`tavily_agent.ipynb`) and CLI script (`agent.py`) built on [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/overview) | Multi-step planning, sub-agents, and live walkthroughs |
-| [`IDEAS.md`](IDEAS.md) | The Build Day challenge, three tracks with problem areas, and 6 API examples | Picking a track and scaffolding fast with your coding agent |
-
-More to try once `.env` is ready:
+You need [uv](https://docs.astral.sh/uv/), a [Tavily](https://app.tavily.com/) API key and an [Anthropic](https://console.anthropic.com/) API key.
 
 ```bash
-# Claude + Tavily: the same question without web, then with Tavily
-uv run quickstart/claude.py --compare
-
-# LangChain Deep Agents on Claude (multi-step planning)
-uv run langchain-deepagents/agent.py
-uv run jupyter lab langchain-deepagents/tavily_agent.ipynb
-
-# Nebius Token Factory + Tavily (needs NEBIUS_API_KEY)
-uv run quickstart/agent.py --compare
+uv sync
+cp .env.example .env          # then add TAVILY_API_KEY and ANTHROPIC_API_KEY
+uv run uvicorn app.main:app --port 8000
 ```
 
-## Using Tavily in your coding agent
+Open http://127.0.0.1:8000
 
-This repo ships with [`.agents/skills/`](.agents/skills/), [`.mcp.json`](.mcp.json), [`AGENTS.md`](AGENTS.md), and [`CLAUDE.md`](CLAUDE.md), so coding agents already have Tavily SDK docs and MCP config when you open the project.
+Never commit `.env`. It is git-ignored.
 
-If you want Tavily set up globally across your coding agents (Claude Code, Cursor, Codex):
+## Fixture mode
+
+Every live run records its evidence in `fixtures/` (per trip and arrive-by date, evidence only, no keys). With `USE_FIXTURES=1` the app skips Tavily and replays the recording, and Claude still runs. The page labels the result "recorded data". The app also falls back to a recording if Tavily is unavailable, and reuses recorded event data if a live search finds no events for the date.
 
 ```bash
-npx @tavily/cli init
-
-# On a remote/SSH VM without a local browser (use SSH port forwarding or set TAVILY_API_KEY):
-npx @tavily/cli init --no-browser
+USE_FIXTURES=1 uv run uvicorn app.main:app --port 8000
 ```
 
-**Using Claude Code?** You can also install the official plugin directly inside a session to get the skills, hosted MCP server, and session hook together:
+## Limitations
 
-```text
-/plugin install tavily --marketplace tavily-ai/skills
-```
+- **Every minute is an estimate.** Ride time and departure times can be estimates too; the page says when a time is a timetable time and when it is not.
+- **No real-time vehicle data.** It does not know about live delays or where a train is right now. Check live Sound Transit alerts before you leave.
+- Only 1 Line stations are supported. King County Metro bus advisories are not checked.
+- The Saturday and Sunday timetable covers key stops only; other stations get a labeled estimate. Holiday schedules are not handled.
+- Rain comes from a forecast, not an observation, and only counts when the forecast covers your walk and boarding window.
+- Results can vary between runs because the pages and search results change.
+- A snapshot is kept locally for the "since your last check" diff (`snapshots/`, git-ignored).
 
-Or from the Anthropic marketplace: `claude plugin install tavily@claude-plugins-official`.
+## Credits
 
-**Want just the skills (or ready-made workflows)?** Browse [skills.tavily.com](https://skills.tavily.com) or install from the CLI:
-
-```bash
-npx skills add tavily-ai/skills -y
-npx skills add tavily-ai/official-workflows --skill tavily-competitor-analysis -y
-```
-
-## License
-
-[MIT](LICENSE)
+Started from the [Tavily hackathon starter](https://github.com/lakshyaag-tavily/tavily-hackathon-starter) (`quickstart/` and `langchain-deepagents/` are from that starter and are not used by Buffer Zone). Not affiliated with Sound Transit or King County Metro.
