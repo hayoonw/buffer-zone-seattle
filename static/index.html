@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer Zone · Seattle</title>
+<style>
+:root{--bg:#F7F8FA;--card:#fff;--text:#111827;--muted:#4B5563;--line:#D1D5DB;--blue:#1D4ED8;
+--ok:#166534;--okbg:#DCFCE7;--warn:#92400E;--warnbg:#FEF3C7;--bad:#991B1B;--badbg:#FEE2E2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:20px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:2px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #9CA3AF;border-radius:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 14px}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+button.chip[aria-pressed=true]{background:#DBEAFE;border-color:var(--blue);color:#1E3A8A;font-weight:600}
+button.chip{border-radius:999px;padding:4px 12px;font-size:15px;margin:2px 4px 2px 0}
+:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.muted{color:var(--muted);font-size:15px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:600;background:#E5E7EB;margin-right:4px}
+.pill.line{background:#1E3A8A;color:#fff}
+.status{display:flex;gap:10px;align-items:center;border-radius:12px;padding:12px 14px;font-weight:600}
+.s-no_verified_issues{background:var(--okbg);color:var(--ok)}.s-caution{background:var(--warnbg);color:var(--warn)}.s-avoid{background:var(--badbg);color:var(--bad)}
+.hero{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:10px 0 2px}
+.hero small{font-size:18px;font-weight:400;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.train{font-size:20px;margin:6px 0 2px}.small{font-size:14px}h2{font-size:20px;margin:0 0 4px}h3{font-size:17px;margin:18px 0 6px}.legend2{list-style:none;padding:0}.legend2 li{margin:4px 0}.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.timeline{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0;font-size:13px;color:#fff;font-weight:600}
+.timeline div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.risk{border-left:6px solid #9CA3AF;padding-left:12px;margin:12px 0}
+.risk.high{border-color:#B91C1C}.risk.medium{border-color:#B45309}.risk.low{border-color:#15803D}
+.risk a{color:var(--blue)}
+details summary{cursor:pointer}
+ol,ul{padding-left:22px;margin:6px 0}
+.trace li{list-style:none}.trace{padding-left:0}
+.new{background:var(--warnbg);color:var(--warn)}.res{background:var(--okbg);color:var(--ok)}
+@media (prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Buffer Zone · Seattle</h1><button id="demo" type="button">Try the demo trip</button></header>
+
+<form id="form" class="card">
+  <div class="row">
+    <div><label for="origin">From</label><select id="origin" required></select></div>
+    <div><label for="dest">To</label><select id="dest" required></select></div>
+  </div>
+  <div class="row">
+    <div><label for="arrive">Arrive by (date and time)</label><input id="arrive" type="datetime-local" required></div>
+  </div>
+  <div class="row"><div><span class="muted" id="acc-l">Access needs</span><div role="group" aria-labelledby="acc-l" id="chips"></div></div></div>
+  <p style="margin:12px 0 0"><button class="primary" id="go" type="submit">Check my trip</button></p>
+</form>
+
+<details id="traceWrap" class="card" hidden open style="margin-top:8px"><summary><strong>How we checked</strong></summary><ul class="trace" id="trace"></ul></details>
+<div id="out" aria-live="polite"></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+fetch("/api/stations").then(r=>r.json()).then(L=>{for(const id of ["origin","dest"])$("#"+id).innerHTML=L.map(n=>`<option>${n}</option>`).join("");
+  $("#origin").value="U District";$("#dest").value="SeaTac/Airport"});
+const seaNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+$("#arrive").min=seaNow();$("#arrive").value=seaNow();
+const ACCESS=["Step-free","Low vision","Deaf/HoH","Luggage/stroller","Low-stimulation"];
+let lastResult=null, busy=false;
+const chips=$("#chips");
+ACCESS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=a;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true"); if(lastResult&&!busy) rejudge();};chips.append(b)});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return u}};
+const body=()=>({origin:$("#origin").value,dest:$("#dest").value,arrive_by:$("#arrive").value,
+  access:[...chips.querySelectorAll("[aria-pressed=true]")].map(b=>b.textContent)});
+$("#demo").onclick=()=>{$("#origin").value="U District";$("#dest").value="SeaTac/Airport";$("#form").requestSubmit();};
+$("#form").onsubmit=e=>{e.preventDefault();check()};
+
+function step(t,done){const li=document.createElement("li");li.innerHTML=(done?"✓ ":'<span class="spin" aria-hidden="true">◐</span> ')+t;$("#trace").append(li);return li}
+async function check(){
+  busy=true;$("#go").disabled=true;$("#out").before($("#traceWrap"));$("#out").innerHTML="";$("#trace").innerHTML="";$("#traceWrap").hidden=false;$("#traceWrap").open=true;
+  const r=await fetch("/api/advise",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body())});
+  if(!r.ok){const j=await r.json().catch(()=>({}));$("#out").innerHTML=`<div class="card" role="alert">⚠ ${esc(typeof j.detail==="string"?j.detail:"Please check the form.")}</div>`;busy=false;$("#go").disabled=false;$("#traceWrap").hidden=true;return}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+  try{while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf("\n\n"))>=0){const blk=buf.slice(0,i);buf=buf.slice(i+2);handle(blk)}}}
+  catch(e){$("#out").innerHTML=`<div class="card">Something went wrong: ${esc(e.message)}</div>`}
+  busy=false;$("#go").disabled=false;$("#traceWrap").open=false;
+}
+function handle(blk){
+  const ev=blk.match(/^event: (.*)$/m)?.[1],d=JSON.parse(blk.match(/^data: (.*)$/m)?.[1]||"{}");
+  if(ev==="searching")step(`Searching official sources:<br><span class="muted">${d.queries.map(esc).join("<br>")}</span>`,true);
+  if(ev==="searched")step(`Searched: ${d.searches.map(s=>`${esc(s.label)} (${s.count}${s.error?", failed":""})`).join(" · ")}`,true);
+  if(ev==="reading")step(`Read ${d.urls.length} official pages:<br>${d.urls.map(u=>`<a class="muted" href="${esc(u)}">${esc(u.slice(0,80))}</a>`).join("<br>")}`,true);
+  if(ev==="schedule")step(`Reading the 1 Line timetable: <a class="muted" href="${esc(d.url)}">${esc(d.url)}</a>`,true);
+  if(ev==="scheduled")step(d.ok?`Parsed ${d.trips} scheduled weekday trips and the frequency guide`:"Timetable page could not be read (no timetable times will be shown)",true);
+  if(ev==="recorded_events")step(`Live search found no event info for this date; using recorded data for events (captured ${esc(d.captured_at)})`,true);
+  if(ev==="cached")step(`Using recorded data (captured ${esc(d.captured_at)})`,true);
+  if(ev==="judging")step("Claude is structuring alerts and judging your trip…",false);
+  if(ev==="entities")step(`Alerts kept after merging duplicates: ${d.found}`,true);
+  if(ev==="diff")step(d.first_check?"First check saved as baseline":`Compared with last check (${esc(d.checked_at)}): ${d.new.length} new, ${d.resolved.length} resolved`,true);
+  if(ev==="error"){$("#out").innerHTML=`<div class="card" role="alert">⚠ ${esc(d.message)}</div>`}
+  if(ev==="result"){d.accessLabel=body().access.join(", ")||"none";lastResult=d;render(d)}
+}
+async function rejudge(){
+  busy=true;$("#out").style.opacity=.5;
+  try{const r=await fetch("/api/rejudge",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body())});
+    const d=await r.json();if(!r.ok||d.error){$("#out").innerHTML=`<div class="card" role="alert">${esc(d.error||(typeof d.detail==="string"?d.detail:"Could not re-judge."))}</div>`}else{d.changes_since_last=lastResult.changes_since_last;d.cached_at=lastResult.cached_at;d.prev=lastResult.buffer.recommended_minutes;d.prevAccess=lastResult.accessLabel||"none";d.accessLabel=body().access.join(", ")||"none";lastResult=d;render(d)}}
+  finally{busy=false;$("#out").style.opacity=1}
+}
+const bufTxt=n=>n>0?`+${n} min`:"no extra buffer";
+const tm=iso=>new Date(iso).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+function when(iso){return new Date(iso).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function trainLine(d){const T=d.train,o=$("#origin").value,t=$("#dest").value;if(!T)return "";
+  if(T.mode==="too_early")return `<p class="train">No scheduled train gets you there on time with this buffer. The first train from ${esc(o)} is at <strong>${esc(tm(T.first_departure))}</strong>.</p>`;
+  const est=T.is_estimate;
+  return `<p class="train">Take the ${est?"~":""}<strong>${esc(tm(T.depart_at))}</strong> Link train from ${esc(o)} <span class="muted">(arrives ${esc(t)} about ${esc(tm(T.arrives_at))})</span>${est?` <span class="pill new">estimate</span>`:""}</p>
+  <p class="muted small">arrive by ${esc(when(T.arrive_by))} · ${est?"estimated":"scheduled"} ride ${T.ride_minutes} min · buffer ${T.buffer_minutes} min</p>`}
+function scheduleBlock(d){const T=d.train;if(!T)return "";
+  const src=T.source_url?`<a href="${esc(T.source_url)}" target="_blank" rel="noopener">${esc(dom(T.source_url))} · 1 Line schedule</a> <span class="pill">Official</span>`:"no schedule page retrieved";
+  const f=T.frequency_minutes?`Link runs about every ${T.frequency_minutes} min (${esc(T.frequency_source)})`:"Link frequency not verified";
+  const why=T.mode==="timetable"?`Departure is the latest ${esc(T.day_name)} timetable trip where departure + scheduled ride + buffer is on or before your arrive-by time.`
+    :T.mode==="estimate"?`No ${esc(T.day_name)} timetable could be read, so the departure time is an estimate (arrive-by − buffer − ride). Not a scheduled time.`:"";
+  return `<h3>Schedule evidence</h3><ul><li>Source: ${src}</li><li>${f}</li><li>Ride time: ${T.ride_minutes} min (${esc(T.ride_label)})</li>${why?`<li>${why}</li>`:""}</ul>`}
+const COLORS=["#4B5563","#B45309","#B91C1C","#7C3AED","#0F766E","#BE185D"];
+function riskCard(e,mins){
+  const urls=(e.source_urls||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(dom(u))}</a> <span class="pill">${/soundtransit|weather\.gov|kingcounty|seattle\.gov/.test(u)?"Official":"Unofficial"}</span>`).join(" ");
+  const sevI={high:"▲ HIGH",medium:"◆ MEDIUM",low:"● LOW"}[e.severity]||esc(e.severity);
+  return `<div class="risk ${esc(e.severity)}"><div><span class="pill line">${esc((e.key||"").split("|")[0])}</span><strong>${esc((e.type||"").replace(/_/g," "))} · ${esc(e.where)}</strong>${mins?` <span class="pill new">+${mins} min (est.)</span>`:""}</div>
+   <div><span class="pill">${esc(e.state)}</span><span class="pill">On your route</span><span class="pill">${sevI}</span></div>
+   <div>${esc(e.impact_for_rider)}</div>${e.buffer_reason?`<div class="muted">Why: ${esc(e.buffer_reason)}${e.station_role&&e.station_role!=="n/a"?` (role: ${esc(e.station_role)})`:""}</div>`:""}${e.warning?`<div role="note"><strong>⚠ ${esc(e.warning)}</strong></div>`:""}<div class="muted">${e.as_of?"as of "+esc(e.as_of)+" · ":""}${e.in_effect?"in effect "+esc(e.in_effect)+" · ":""}${urls||"no source link"}</div></div>`}
+function render(d){
+  $("#out").before($("#traceWrap"));
+  const B=d.buffer||{};const comps=B.components||[];
+  const minsFor={};comps.forEach(c=>{if(c.entity_id)minsFor[c.entity_id]=c.minutes});
+  const rank={high:3,medium:2,low:1};
+  const risks=[...(d.entities||[])].sort((a,b)=>(minsFor[b.key]||0)-(minsFor[a.key]||0)||rank[b.severity]-rank[a.severity]);
+  const top=risks.filter(e=>minsFor[e.key]>0),rest=risks.filter(e=>!(minsFor[e.key]>0));
+  const c=d.changes_since_last||{};
+  const chg=c.first_check?`<p class="muted">First check saved. Re-check later to see what changed.</p>`:
+    `<p><span class="pill new">NEW ${c.new.length}</span><span class="pill res">RESOLVED ${c.resolved.length}</span><span class="pill">CHANGED ${c.changed.length}</span><span class="pill">UNCHANGED ${c.unchanged_count}</span> <span class="muted">since ${esc(c.checked_at)}</span></p>
+    ${c.new.length?`<div class="muted">New: ${c.new.map(esc).join("; ")}</div>`:""}${c.resolved.length?`<div class="muted">Resolved: ${c.resolved.map(esc).join("; ")}</div>`:""}${c.changed.length?`<div class="muted">Changed: ${c.changed.map(esc).join("; ")}</div>`:""}`;
+  $("#out").innerHTML=`
+   ${d.cached_at?`<p class="muted"><span class="pill">recorded data</span> All evidence is from a recording captured at ${esc(d.cached_at)}, not a live search.</p>`:""}${d.events_recorded_at?`<p class="muted"><span class="pill">recorded data</span> Event information is from a recording captured at ${esc(d.events_recorded_at)} (live search found none for this date).</p>`:""}
+   <div class="card">
+    <div class="hero">${B.recommended_minutes>0?`Add ${B.recommended_minutes} min`:"No extra buffer"}</div>
+    ${d.prev!==undefined&&d.prev!==B.recommended_minutes?`<div role="status"><strong>${esc(d.accessLabel)}</strong>: ${bufTxt(d.prev)} → ${bufTxt(B.recommended_minutes)} (estimate)</div>`:""}
+    <p>${esc(d.why)}</p>
+    ${trainLine(d)}
+   </div>
+   <section class="card details" aria-labelledby="dt"><h2 id="dt">Details</h2>
+    <p class="muted small">Ride time is an estimate. Check live Sound Transit alerts right before you leave.</p>
+    ${comps.length?`<h3>Buffer breakdown <span class="muted small">(every minute is tied to a cited source · all minutes are estimates · confidence: ${esc(B.confidence)})</span></h3>
+    <div class="timeline" role="img" aria-label="Buffer: ${comps.map(x=>x.label+" "+x.minutes+" minutes").join(", ")}">
+      ${comps.map((x,i)=>`<div style="flex:${x.minutes};background:${COLORS[i%COLORS.length]}">+${x.minutes}</div>`).join("")}</div>
+    <ul class="legend2">${comps.map((x,i)=>`<li><i style="background:${COLORS[i%COLORS.length]}"></i><strong>${esc(x.label)} +${x.minutes} min</strong> — ${esc(x.reason)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul>`:""}
+    ${scheduleBlock(d)}
+    <h3>Risks</h3>${top.length?top.map(e=>riskCard(e,minsFor[e.key])).join(""):`<p>No verified disruptions are adding minutes.</p>`}
+    ${rest.length?`<details><summary>Not affecting your buffer (${rest.length})</summary>${rest.map(e=>riskCard(e,minsFor[e.key])).join("")}</details>`:""}
+    <h3>Plan</h3><ol>${(d.plan||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <h3>If it goes wrong</h3><ol>${(d.backup||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <details><summary>Not verified</summary><ul>${(d.gaps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+    <h3>Since your last check</h3>${chg}
+    <div id="traceSlot"></div>
+    <p><button class="primary" type="button" onclick="check()">Re-check before you go</button></p>
+   </section>`;
+  $("#traceSlot").append($("#traceWrap"));
+}
+</script>
+</body>
+</html>
